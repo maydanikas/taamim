@@ -34,7 +34,7 @@ main{max-width:760px;margin:auto;padding:12px 14px}
 .row .n{font-weight:700;background:var(--ac);color:var(--bg);border-radius:99px;min-width:34px;text-align:center;padding:2px 8px}.row .gs{font-size:2rem;display:flex;gap:8px;direction:rtl;margin-left:auto}
 .row img{width:100%;display:block;background:#fff}.row .au{padding:10px 14px;color:var(--mu);font-size:.95rem}
 .verse{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:10px 0;justify-content:flex-start}.verse span{font-size:1.9rem;padding:4px 12px;border-radius:12px;line-height:1.7}
-.q{text-align:center}.q .g{font-size:6rem;line-height:1.5}.q .gs{font-size:3.4rem;display:flex;gap:10px;justify-content:center;direction:rtl}
+.q{text-align:center}.q .g{font-size:6rem;line-height:1.5}.q .g .trio{letter-spacing:.14em}.q .gs{font-size:3.4rem;display:flex;gap:10px;justify-content:center;direction:rtl}
 .opts{display:grid;gap:10px;margin:14px 0}.opts button{padding:14px;font-size:1.1rem;border-radius:14px}
 .ok{background:#2e7d4f!important;color:#fff!important;border-color:#2e7d4f!important}.no{background:#a63d3d!important;color:#fff!important;border-color:#a63d3d!important}
 .sc2{color:var(--mu);font-size:.95rem}
@@ -53,6 +53,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 
 const DP=()=>`<span class="pill D">${ic('pause',16)}${t('disj')}</span>`,CP=()=>`<span class="pill C">${ic('link',16)}${t('conj')}</span>`;
 const gl=k=>`<span class="he">${'\u05D0'+K[k][3]+(k=='sof'?'\u05C3':'')}</span>`;
+const glQuiz=k=>{if(k!='pas'&&k!='kad')return gl(k);const a='\u05D0',m=K[k][3],i=k=='pas'?2:1;return `<span class="he trio">${a.repeat(i)+a+m+a.repeat(2-i)}</span>`};
 const cl=c=>c[2]+(c[0]==42?' ('+t('variant')+')':c[0]==43?' ('+t('exception')+')':'');
 const tabs=[['tab_signs','letter',signs],['tab_combos','music',combos],['tab_theory','bulb',theory],['tab_quiz','target',quiz],['tab_text','scroll',text]];let cur=0,sheet=0,onAbout=false;
 const APP_URL='https://taamim-eight.vercel.app/';
@@ -137,7 +138,7 @@ function quiz(){const B=LS.get('taamim_best',{});const bt=B[bkey()];
   M().innerHTML=h;return}
  const it=pick(P,R.last);R.last=it.id;const pn=o=>qs.kind=='sign'?K[o.k][1]:cl(o.c);
  const o=[it];let g=0;while(o.length<Math.min(4,P.items.length)&&g++<50){const x=P.items[Math.floor(Math.random()*P.items.length)];if(!o.includes(x)&&pn(x)!=pn(it))o.push(x)}o.sort(()=>Math.random()-.5);
- const big=qs.kind=='sign'?`<div class="g">${gl(it.k)}</div>`:`<div class="gs">${it.c[3].map(gl).join('')}</div>`;
+ const big=qs.kind=='sign'?`<div class="g">${glQuiz(it.k)}</div>`:`<div class="gs">${it.c[3].map(gl).join('')}</div>`;
  h+=`<div class="card q"><p class="sc2">${t('q_of',{i:R.i+1,n:N})}</p><div class="bar"><b style="width:${R.i/N*100}%"></b></div><p>${t(qs.kind=='sign'?'q_ask_sign':'q_ask_combo')}</p>${big}<div class="opts">${o.map(x=>`<button class="btn" data-id="${x.id}">${pn(x)}</button>`).join('')}</div><button class="btn" id="nx" style="display:none;background:var(--ac);color:var(--bg);border-color:var(--ac)">${R.i+1<N?t('q_next'):t('q_result')}</button></div>`;
  M().innerHTML=h;
  M().querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{M().querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.id==it.id)x.classList.add('ok')});const good=b.dataset.id==it.id;if(good)R.ok++;else{b.classList.add('no');R.wrong.push(pn(it))}bump(it.id,good);R.i++;const n=document.getElementById('nx');n.style.display='inline-block';n.onclick=()=>quiz()})}
